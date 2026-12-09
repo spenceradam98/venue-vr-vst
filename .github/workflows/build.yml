@@ -67,10 +67,22 @@ jobs:
           args=(); for p in pkgs/*.pkg; do args+=(--package "$p"); done
           productbuild "${args[@]}" "dist/$NAME-$VERSION-macOS.pkg"
           ls -l dist
+      - name: Make .dmg (installer + read me)
+        run: |
+          set -e
+          VERSION=$(grep -m1 -oE 'project\([^)]*VERSION [0-9.]+' CMakeLists.txt | grep -oE '[0-9.]+$')
+          mkdir -p dmg
+          cp "dist/$NAME-$VERSION-macOS.pkg" "dmg/Install Venue VR.pkg"
+          cp packaging/macos/READ_ME_FIRST.txt "dmg/READ ME FIRST.txt"
+          hdiutil create -volname "Venue VR $VERSION" -srcfolder dmg -ov -format UDZO "dist/$NAME-$VERSION-macOS.dmg"
+          hdiutil verify "dist/$NAME-$VERSION-macOS.dmg"
+          ls -l dist
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.NAME }}-mac
-          path: dist/*.pkg
+          path: |
+            dist/*.dmg
+            dist/*.pkg
 
   windows:
     runs-on: windows-2022
@@ -139,7 +151,8 @@ jobs:
   release:
     # Publishes the installers to a GitHub Release named after the CMake project version
     # on every successful build of main (and on v* tags). Re-runs replace the files.
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    # The Mac .dmg is published even if the Windows build fails.
+    if: always() && needs.mac.result == 'success' && github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     needs: [mac, windows]
     runs-on: ubuntu-latest
     permissions:
@@ -160,7 +173,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           body: |
             Installers built by GitHub Actions from ${{ github.sha }}.
-            macOS: universal (Intel + Apple Silicon), macOS 11 or later. Unsigned: right-click the .pkg and choose Open.
+            macOS: download the .dmg, open it, right-click "Install Venue VR.pkg" and choose Open (it isn't signed by Apple). Universal (Intel + Apple Silicon), macOS 11 or later. Installs VST3, AU and the Standalone app.
             Windows: 64-bit Setup.exe (VST3 goes to Common Files\VST3).
           files: dist/*
           overwrite_files: true

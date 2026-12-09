@@ -124,9 +124,8 @@ parameters too, so you can automate a walk-through.
   a smoke test runs audio through all 80 venue/viewpoint combinations in the real plugin processor and
   renders the editor. Nobody has loaded it in Ableton, Logic, FL Studio or REAPER yet, so expect a first
   fix or two (host bypass mapping and the editor's frame rate in heavy sessions are the things to watch).
-- **Mac and Windows builds have not been made yet.** The GitHub Actions workflow (same as the other
-  plugins in this project) builds the macOS .pkg (VST3, AU, Standalone; universal, macOS 11+) and the
-  Windows Setup.exe once the code is pushed to a GitHub repo. The AU has never been compiled.
+- **Not tried on a real Mac or Windows PC yet.** GitHub Actions builds the macOS .dmg / .pkg (VST3, AU,
+  Standalone; universal, macOS 11+) and the Windows Setup.exe, but nobody has installed them yet.
 - The 3D view frame times above were measured in a headless Linux container (software rendering);
   a real desktop will differ.
 - The acoustics are a model (image-source reflections, an 8-line feedback delay network, filters for
@@ -140,11 +139,14 @@ the engine tests pass; each build of `main` also publishes them on a Release pag
 
 | File | Who it's for | What it installs |
 |---|---|---|
+| `VenueVR-<ver>-macOS.dmg` | macOS 11+, Intel and Apple Silicon | The installer below plus install notes |
 | `VenueVR-<ver>-macOS.pkg` | macOS 11+, Intel and Apple Silicon | VST3, AU, Standalone app |
 | `VenueVR-<ver>-Windows-Setup.exe` | Windows 10/11, 64-bit | VST3 into `C:\Program Files\Common Files\VST3`, Standalone app |
 
-The builds aren't code-signed: on Mac right-click the .pkg and choose **Open**; on Windows click
-**More info > Run anyway**.
+The builds aren't code-signed: on Mac open the .dmg, right-click **Install Venue VR.pkg** and
+choose **Open** (or System Settings > Privacy & Security > **Open Anyway**); see
+[`packaging/macos/READ_ME_FIRST.txt`](packaging/macos/READ_ME_FIRST.txt) for the quarantine fix if a
+DAW won't load it. On Windows click **More info > Run anyway**.
 
 ## Build
 
